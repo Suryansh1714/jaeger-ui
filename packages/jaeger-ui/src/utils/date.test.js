@@ -73,6 +73,14 @@ describe('formatDuration', () => {
     expect(formatDuration(input)).toBe('0μs');
   });
 
+  it.each([
+    { input: -1, expected: '-1μs' },
+    { input: -1500000, expected: '-1.5s' },
+    { input: -(2 * ONE_MINUTE + 30 * ONE_SECOND), expected: '-2m 30s' },
+  ])('formats negative durations with a leading minus: $input μs is $expected', ({ input, expected }) => {
+    expect(formatDuration(input)).toBe(expected);
+  });
+
   it('carries a rounded-up secondary unit into the primary unit', () => {
     expect(formatDuration(ONE_HOUR + 59 * ONE_MINUTE + 36 * ONE_SECOND)).toBe('2h');
     expect(formatDuration(ONE_MINUTE + 59 * ONE_SECOND + 600 * ONE_MILLISECOND)).toBe('2m');

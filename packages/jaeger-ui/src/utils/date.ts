@@ -180,6 +180,10 @@ export function formatSecondTime(duration: number): string {
  * formatDuration(183840000000) // => "2d 3h"
  */
 export function formatDuration(duration: Microseconds): string {
+  if (duration < 0) {
+    return `-${formatDuration(-duration as Microseconds)}`;
+  }
+
   const selectUnits = (value: number) =>
     _dropWhile(
       UNIT_STEPS,
