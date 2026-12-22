@@ -3,7 +3,6 @@
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Input, InputRef } from 'antd';
-import { IoClose } from 'react-icons/io5';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _debounce from 'lodash/debounce';
 import _isString from 'lodash/isString';
@@ -83,14 +82,6 @@ export const UnconnectedUiFindInput = React.forwardRef<InputRef, TProps>((props,
   );
 
   const inputValue = _isString(ownInputValue) ? ownInputValue : prevUiFind;
-  const suffix = (
-    <>
-      {allowClear && inputValue && inputValue.length > 0 && (
-        <IoClose data-testid="clear-icon" onClick={clearUiFind} />
-      )}
-      {inputProps?.suffix}
-    </>
-  );
 
   return (
     <Input
@@ -98,10 +89,11 @@ export const UnconnectedUiFindInput = React.forwardRef<InputRef, TProps>((props,
       {...inputProps}
       onBlur={handleInputBlur}
       onChange={handleInputChange}
+      onClear={clearUiFind}
       ref={ref}
-      suffix={suffix}
+      suffix={inputProps?.suffix}
       value={inputValue}
-      allowClear
+      allowClear={allowClear !== false}
     />
   );
 });

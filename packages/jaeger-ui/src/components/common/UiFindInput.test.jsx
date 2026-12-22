@@ -18,6 +18,8 @@ vi.mock('../../utils/update-ui-find');
 const mockNavigate = jest.fn();
 const mockLocation = { search: '', pathname: '/test' };
 
+const getClearButton = container => container.querySelector('button.ant-input-clear-icon');
+
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
   useLocation: () => mockLocation,
@@ -54,7 +56,7 @@ describe('UiFind', () => {
 
   describe('rendering', () => {
     it('renders as expected', () => {
-      render(<UnconnectedUiFindInput {...props} />);
+      const { container } = render(<UnconnectedUiFindInput {...props} />);
 
       // Test that the input is rendered with correct placeholder
       expect(screen.getByPlaceholderText('Find...')).toBeInTheDocument();
@@ -62,8 +64,8 @@ describe('UiFind', () => {
       // Test that the input has empty value when uiFind is undefined
       expect(screen.getByPlaceholderText('Find...')).toHaveValue('');
 
-      // Test that no clear icon is present when allowClear is not set
-      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
+      // The native clear button is hidden while the input is empty
+      expect(getClearButton(container)).toHaveClass('ant-input-clear-icon-hidden');
     });
 
     it('renders props.uiFind when state.ownInputValue is `undefined`', () => {
@@ -175,8 +177,10 @@ describe('UiFind', () => {
     });
 
     it('clears value immediately when clicked', async () => {
-      const { rerender } = render(<UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />);
-      const clearIcon = screen.getByTestId('clear-icon');
+      const { rerender, container } = render(
+        <UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />
+      );
+      const clearIcon = getClearButton(container);
 
       await userEvent.click(clearIcon);
 
@@ -188,8 +192,8 @@ describe('UiFind', () => {
       });
       expect(flushMock).toHaveBeenCalledTimes(1);
 
-      // Verify the value hasn't changed yet (before props update)
-      expect(screen.getByPlaceholderText('Find...')).toHaveValue(uiFind);
+      // The native clear button resets the input value immediately
+      expect(screen.getByPlaceholderText('Find...')).toHaveValue('');
 
       // Use rerender to update the component with new props
       const updatedProps = { ...props, uiFind: undefined };
@@ -208,27 +212,31 @@ describe('UiFind', () => {
   });
 
   describe('clear uiFind', () => {
-    it('renders clear icon iff clear is enabled and value is a string with at least one character', () => {
-      const { rerender } = render(<UnconnectedUiFindInput {...props} allowClear />);
-      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
+    it('renders a single native clear button when clear is enabled and the value is non-empty', () => {
+      const { rerender, container } = render(<UnconnectedUiFindInput {...props} allowClear />);
+      expect(getClearButton(container)).toHaveClass('ant-input-clear-icon-hidden');
 
       rerender(<UnconnectedUiFindInput {...props} allowClear uiFind="" />);
-      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
+      expect(getClearButton(container)).toHaveClass('ant-input-clear-icon-hidden');
 
       rerender(<UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />);
-      expect(screen.getByTestId('clear-icon')).toBeInTheDocument();
+      expect(container.querySelectorAll('button.ant-input-clear-icon')).toHaveLength(1);
+      expect(getClearButton(container)).not.toHaveClass('ant-input-clear-icon-hidden');
+      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
 
       rerender(<UnconnectedUiFindInput {...props} allowClear={false} uiFind={uiFind} />);
-      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
+      expect(getClearButton(container)).not.toBeInTheDocument();
 
       rerender(<UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />);
       userEvent.clear(screen.getByPlaceholderText('Find...'));
-      expect(screen.queryByTestId('clear-icon')).not.toBeInTheDocument();
+      expect(getClearButton(container)).toHaveClass('ant-input-clear-icon-hidden');
     });
 
     it('clears value immediately when clicked', async () => {
-      const { rerender } = render(<UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />);
-      const clearIcon = screen.getByTestId('clear-icon');
+      const { rerender, container } = render(
+        <UnconnectedUiFindInput {...props} allowClear uiFind={uiFind} />
+      );
+      const clearIcon = getClearButton(container);
 
       await userEvent.click(clearIcon);
 
@@ -240,8 +248,8 @@ describe('UiFind', () => {
       });
       expect(flushMock).toHaveBeenCalledTimes(1);
 
-      // Verify the value hasn't changed yet (before props update)
-      expect(screen.getByPlaceholderText('Find...')).toHaveValue(uiFind);
+      // The native clear button resets the input value immediately
+      expect(screen.getByPlaceholderText('Find...')).toHaveValue('');
 
       // Use rerender to update the component with new props
       const updatedProps = { ...props, uiFind: undefined };
