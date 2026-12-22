@@ -217,18 +217,19 @@ export function formatRelativeDate(value: ConfigType, fullMonthName = false): st
 
   const monthFormat = fullMonthName ? 'MMMM' : 'MMM';
   const dt = new Date();
-  if (dt.getFullYear() !== m.year()) {
-    return m.format(`${monthFormat} D, YYYY`);
-  }
+  const currentYear = dt.getFullYear();
   const mMonth = m.month();
   const mDate = m.date();
   const date = dt.getDate();
-  if (mMonth === dt.getMonth() && mDate === date) {
+  if (mMonth === dt.getMonth() && mDate === date && m.year() === currentYear) {
     return TODAY;
   }
   dt.setDate(date - 1);
-  if (mMonth === dt.getMonth() && mDate === dt.getDate()) {
+  if (mMonth === dt.getMonth() && mDate === dt.getDate() && m.year() === dt.getFullYear()) {
     return YESTERDAY;
+  }
+  if (currentYear !== m.year()) {
+    return m.format(`${monthFormat} D, YYYY`);
   }
   return m.format(`${monthFormat} D`);
 }
